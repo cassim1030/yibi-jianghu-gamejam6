@@ -478,8 +478,7 @@ function drawHUD(){if(!G)return;
  icons.forEach(([k,g,c],i)=>{if(!G.weapons[k])return;const x=36+i*46,y=H-66;
   ctx.fillStyle='rgba(250,246,235,.9)';ctx.beginPath();ctx.arc(x,y,17,0,6.29);ctx.fill();
   ctx.strokeStyle='#2b2620';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,16,.4,5.9);ctx.stroke();
-  if(k==='ring'){ctx.fillStyle='#0d0b09';ctx.beginPath();ctx.arc(x,y,7.5,0,6.29);ctx.fill();}
-  else{ctx.fillStyle=c;ctx.font='bold 19px serif';ctx.textAlign='center';ctx.fillText(g,x,y+7);}
+  ctx.fillStyle=c;ctx.font='bold 19px serif';ctx.textAlign='center';ctx.fillText(g,x,y+7);
   ctx.fillStyle='#a33327';for(let d=0;d<G.weapons[k];d++){ctx.beginPath();ctx.arc(x-12+d*6,y+23,2.2,0,6.29);ctx.fill();}});
  if(state==='play'&&G.stage===0&&G.playTime<6){ctx.fillStyle='rgba(38,32,26,.75)';roundRect(W/2-170,H-96,340,32,8);ctx.fill();
   ctx.fillStyle='#efe7d6';ctx.font='16px serif';ctx.textAlign='center';ctx.fillText(t().hint,W/2,H-75);}}
@@ -552,8 +551,7 @@ function drawEnding(){drawBG(3);ctx.fillStyle='rgba(30,26,22,.45)';ctx.fillRect(
  const icons=[['ring','\u25cb'],['bolt','\u25b3'],['slam','\u25a1'],['star','\u2606']];
  icons.forEach(([k,g],i)=>{if(!G.weapons[k])return;const x=W/2-110+i*72,y=iconY;
   ctx.strokeStyle='#2b2620';ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(x,y,19,.4,5.9);ctx.stroke();
-  if(k==='ring'){ctx.fillStyle='#0d0b09';ctx.beginPath();ctx.arc(x,y,8.5,0,6.29);ctx.fill();}
-  else{ctx.fillStyle='#2b2620';ctx.font='bold 20px serif';ctx.textAlign='center';ctx.fillText(g,x,y+7);}
+  ctx.fillStyle='#2b2620';ctx.font='bold 20px serif';ctx.textAlign='center';ctx.fillText(g,x,y+7);
   ctx.font='12px serif';ctx.textAlign='left';ctx.fillText('Lv'+G.weapons[k],x+22,y+4);ctx.textAlign='center';});
  ctx.fillStyle='#b2221c';roundRect(W-238,iconY-27,54,54,7);ctx.fill();
  let envoyEnd=iconY+24;
@@ -580,7 +578,6 @@ function render(){clickZones=[];ctx.save();
  if(G&&G.weapons.ring>0){const R=64+G.weapons.ring*9+(G.evolved.ring?26:0);
   ctx.save();ctx.strokeStyle='rgba(33,29,25,.75)';ctx.lineWidth=G.evolved.ring?11:7;ctx.lineCap='round';
   for(let i=0;i<3;i++){const a0=time*2.6+i*2.09;ctx.beginPath();ctx.arc(player.x,player.y-12,R,a0,a0+1.5);ctx.stroke();}
-  ctx.fillStyle='rgba(13,11,9,.85)';ctx.beginPath();ctx.arc(player.x,player.y-12,4,0,6.29);ctx.fill();
   ctx.restore();}
  const sorted=[...enemies].sort((a,b)=>a.y-b.y);
  for(const e of sorted)if(e.y<=player.y)drawBandit(e);
