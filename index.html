@@ -187,7 +187,7 @@ function nightTalk(){const price=G.rep>=50?20:30,can=G.silver>=price;
   if(i===0){if(can)addSilver(-price,t().medCost);else G.silverLog.push([t().medCost,0]);
    G.lives=Math.min(G.maxLives,G.lives+1);player.hp=player.maxHp;showBanner(can?t().medOk:t().creditOk,'');}
   else{G.heardStory=true;startDialog(t().story,()=>startStage(2));return;}
-  state='play';setTimeout(()=>startStage(2),1400);},1);}
+  state='wait';setTimeout(()=>startStage(2),1400);},1);}
 let shenDone=false,escortDone=false;
 function shenChoice(){shenDone=true;startChoice(t().shenTitle+'\n'+t().shenPre,[
  {label:t().saveShen,desc:t().saveShenD},{label:t().leaveShen,desc:t().leaveShenD}],i=>{
