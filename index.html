@@ -417,7 +417,7 @@ function drawHUD(){if(!G)return;
  icons.forEach(([k,g,c],i)=>{const x=42+i*48,y=H-42,lv=G.weapons[k];
   ctx.save();ctx.globalAlpha=lv?1:.9;ctx.strokeStyle='#14100c';ctx.lineWidth=4.6;
   ctx.beginPath();ctx.arc(x,y,17,.4,5.9);ctx.stroke();
-  if(k==='ring'){ctx.strokeStyle=c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,8.5,0,6.29);ctx.stroke();}else{ctx.fillStyle=c;ctx.font='bold 21px serif';ctx.textAlign='center';ctx.fillText(g,x,y+6);}
+  if(k==='ring'){ctx.strokeStyle=c;ctx.lineWidth=3.4;ctx.beginPath();ctx.arc(x,y,9.5,0,6.29);ctx.stroke();}else{ctx.fillStyle=c;ctx.font='bold 21px serif';ctx.textAlign='center';ctx.fillText(g,x,y+6);}
   for(let d=0;d<5;d++){ctx.fillStyle=d<lv?'#8f1f16':'rgba(60,48,34,.75)';
    ctx.beginPath();ctx.arc(x-12+d*6,y+23,2.1,0,6.29);ctx.fill();}ctx.restore();});
  // ink-drop XP scroll bar bottom center
@@ -497,7 +497,7 @@ function drawEnding(){if(ART.ending&&ART.ending.complete&&ART.ending.naturalWidt
  const icons=[['ring','\u25cb'],['bolt','\u25b3'],['slam','\u25a1'],['star','\u2606']];
  icons.forEach(([k,g],i)=>{if(!G.weapons[k])return;const x=W/2-110+i*72,y=iconY;
   ctx.strokeStyle='#2b2620';ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(x,y,19,.4,5.9);ctx.stroke();
-  if(k==='ring'){ctx.strokeStyle='#2b2620';ctx.lineWidth=2.8;ctx.beginPath();ctx.arc(x,y,8,0,6.29);ctx.stroke();}else{ctx.fillStyle='#2b2620';ctx.font='bold 20px serif';ctx.textAlign='center';ctx.fillText(g,x,y+7);}
+  if(k==='ring'){ctx.strokeStyle='#2b2620';ctx.lineWidth=3.2;ctx.beginPath();ctx.arc(x,y,9.5,0,6.29);ctx.stroke();}else{ctx.fillStyle='#2b2620';ctx.font='bold 20px serif';ctx.textAlign='center';ctx.fillText(g,x,y+7);}
   ctx.font='12px serif';ctx.textAlign='left';ctx.fillText('Lv'+G.weapons[k],x+22,y+4);ctx.textAlign='center';});
  ctx.fillStyle='#b2221c';roundRect(W-238,iconY-27,54,54,7);ctx.fill();ctx.fillStyle='#faf6eb';ctx.font='bold 30px serif';ctx.textAlign='center';ctx.fillText('俠',W-211,iconY+11);
  let envoyEnd=iconY+24;
