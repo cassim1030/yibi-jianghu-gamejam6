@@ -124,7 +124,7 @@ function newGame(){G={stage:0,wave:0,rep:30,silver:20,lives:3,maxLives:3,level:1
  weapons:{ring:0,bolt:0,slam:0,star:0},passives:{speed:0,vital:0,magnet:0},evolved:{},
  savedShen:null,robbed:false,heardStory:false,choice:null,ending:null,repLog:[],silverLog:[],waveLoot:0,encLoot:0,
  flags:{},kills:0,playTime:0};shenDone=false;escortDone=false;
- player={x:W/2,y:H/2+60,vx:0,vy:0,r:16,hp:100,maxHp:100,face:1,swingT:0,swingA:0,invuln:0,walk:0};
+ player={x:W/2,y:H/2+60,vx:0,vy:0,r:16,hp:100,maxHp:100,face:1,swingT:0,swingA:0,invuln:0,walk:0,downed:0};
  enemies=[];projs=[];eprojs=[];drops=[];parts=[];floats=[];pendingLevel=0;}
 let player,enemies=[],projs=[],eprojs=[],drops=[],parts=[],floats=[],pendingLevel=0;
 let dialog=null,choiceUI=null,banner=null,stageState=null;
@@ -229,10 +229,12 @@ function damageEnemy(e,dmg,kx,ky){e.hp-=dmg;e.flash=.12;if(kx){e.x+=kx;e.y+=ky;}
  if(e.hp<=0&&!e.dead){e.dead=true;G.kills++;burst(e.x,e.y,'#3a332a',e.boss?50:16);sfx.hit();
   const n=e.boss?10:(e.type==='shield'?3:2);for(let i=0;i<n;i++)dropInk(e.x+rnd(-24,24),e.y+rnd(-18,18));
   if(e.type==='lu'){/* handled by wave clear */}}}
-function hurtPlayer(dmg){if(player.invuln>0)return;player.hp-=dmg;player.invuln=.7;shake=6;flash=.25;sfx.hurt();
+function hurtPlayer(dmg){if(player.invuln>0||player.downed>0)return;player.hp-=dmg;player.invuln=.7;shake=6;flash=.25;sfx.hurt();
  floatText(player.x,player.y-40,t().hurt,'#a33327');
- if(player.hp<=0){G.lives--;burst(player.x,player.y,'#a33327',36);
-  if(G.lives<=0){defeat();}else{player.hp=player.maxHp;player.invuln=2;eprojs=[];showBanner('✦ '+(LANG==='zh'?'還剩 ':'Lives left ')+G.lives,'');}}}
+ if(player.hp<=0){player.hp=0;G.lives--;player.downed=3;player.invuln=99;eprojs=[];burst(player.x,player.y,'#a33327',36);}}
+function downedTick(dt){player.downed-=dt;if(player.downed>0)return;
+ if(G.lives<=0){defeat();}else{player.hp=player.maxHp;player.invuln=2;eprojs=[];
+  showBanner('✦ '+(LANG==='zh'?'還剩 ':'Lives left ')+G.lives+' '+(LANG==='zh'?'命':''),'') ;}}
 function update(dt){time+=dt;if(banner){banner.t+=dt;if(banner.t>2.6)banner=null;}
  floats=floats.filter(f=>(f.t+=dt)<1.6);parts=parts.filter(p=>(p.t+=dt)<p.life);
  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;}
@@ -240,6 +242,7 @@ function update(dt){time+=dt;if(banner){banner.t+=dt;if(banner.t>2.6)banner=null
  if(state==='choice'&&choiceUI){choiceUI.t+=dt;if(choiceUI.t>choiceUI.limit){floatText(W/2,90,t().timeout,'#a33327',true);pickChoice(choiceUI.timeoutOpt);}return;}
  if(state!=='play')return;
  G.playTime+=dt;
+ if(player.downed>0){downedTick(dt);return;}
  // movement
  let mx=0,my=0;
  if(keys['a']||keys['arrowleft'])mx-=1;if(keys['d']||keys['arrowright'])mx+=1;
@@ -435,12 +438,13 @@ function wrapText(txt,x,y,maxW,lh){const chars=LANG==='zh'?txt.split(''):txt.spl
   if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,yy);line=c;yy+=lh;}else line=test;}
  if(line)ctx.fillText(line,x,yy);return yy;}
 function drawDialog(){const d=dialog;if(!d)return;const[name,line]=d.lines[d.i];
- ctx.fillStyle='rgba(250,246,235,.95)';roundRect(90,H-158,W-180,104,12);ctx.fill();
- ctx.strokeStyle='#8a7a5f';ctx.lineWidth=1.6;roundRect(90,H-158,W-180,104,12);ctx.stroke();
- ctx.fillStyle='#a33327';ctx.font='bold 17px serif';ctx.textAlign='left';ctx.fillText(name,118,H-124);
- ctx.fillStyle='#2b2620';ctx.font='19px serif';wrapText(line,118,H-94,W-236,27);
+ const dx=232,dw=W-272,dy=H-172;
+ ctx.fillStyle='rgba(250,246,235,.95)';roundRect(dx,dy,dw,104,12);ctx.fill();
+ ctx.strokeStyle='#8a7a5f';ctx.lineWidth=1.6;roundRect(dx,dy,dw,104,12);ctx.stroke();
+ ctx.fillStyle='#a33327';ctx.font='bold 17px serif';ctx.textAlign='left';ctx.fillText(name,dx+28,dy+34);
+ ctx.fillStyle='#2b2620';ctx.font='19px serif';wrapText(line,dx+28,dy+64,dw-56,27);
  ctx.fillStyle='rgba(60,50,38,.7)';ctx.font='13px serif';ctx.textAlign='right';
- ctx.fillText((d.i+1)+'/'+d.lines.length+'  ▸',W-118,H-68);
+ ctx.fillText((d.i+1)+'/'+d.lines.length+'  ▸',dx+dw-28,dy+90);
  // skip zone
  clickZones.push({x:W-220,y:14,w:120,h:34,fn:()=>{const n=dialog&&dialog.next;dialog=null;n&&n();}});
  ctx.fillStyle='rgba(38,32,26,.75)';roundRect(W-220,14,120,34,8);ctx.fill();
@@ -473,12 +477,13 @@ function drawTitle(){
  clickZones.push({x:565,y:262,w:236,h:54,fn:beginRun});
  ctx.fillStyle='#5c4a36';ctx.font='13px serif';
  ctx.fillText('AI Browser Game Jam 6',683,340);}
-function drawEnding(){if(ART.ending&&ART.ending.complete&&ART.ending.naturalWidth)ctx.drawImage(ART.ending,0,0,W,H);else drawBG(3);
+function drawEnding(){if(ART.ending&&ART.ending.complete&&ART.ending.naturalWidth){const iw=ART.ending.naturalWidth,ih=ART.ending.naturalHeight;
+  ctx.drawImage(ART.ending,0,0,iw,ih*.80,0,0,W,H);}else drawBG(3);
  ctx.fillStyle='rgba(250,246,235,.28)';ctx.fillRect(0,0,W,H);
  // scroll
- ctx.fillStyle='#faf6eb';roundRect(150,18,W-300,H-36,14);ctx.fill();
- ctx.strokeStyle='#8a7a5f';ctx.lineWidth=2;roundRect(150,18,W-300,H-36,14);ctx.stroke();
- ctx.fillStyle='#e3d5b8';ctx.fillRect(150,18,26,H-36);ctx.fillRect(W-176,18,26,H-36);
+ ctx.fillStyle='#faf6eb';roundRect(150,0,W-300,H,14);ctx.fill();
+ ctx.strokeStyle='#8a7a5f';ctx.lineWidth=2;roundRect(150,0,W-300,H,14);ctx.stroke();
+ ctx.fillStyle='#e3d5b8';ctx.fillRect(150,0,26,H);ctx.fillRect(W-176,0,26,H);
  const end=t().endings[G.ending]||t().endings.defeat;
  ctx.fillStyle='#211d19';ctx.textAlign='center';ctx.font='bold 34px serif';ctx.fillText(end[0],W/2,74);
  ctx.font='15.5px serif';ctx.fillStyle='#3d352b';
@@ -499,7 +504,7 @@ function drawEnding(){if(ART.ending&&ART.ending.complete&&ART.ending.naturalWidt
   ctx.strokeStyle='#2b2620';ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(x,y,19,.4,5.9);ctx.stroke();
   if(k==='ring'){ctx.strokeStyle='#2b2620';ctx.lineWidth=3.2;ctx.beginPath();ctx.arc(x,y,9.5,0,6.29);ctx.stroke();}else{ctx.fillStyle='#2b2620';ctx.font='bold 20px serif';ctx.textAlign='center';ctx.fillText(g,x,y+7);}
   ctx.font='12px serif';ctx.textAlign='left';ctx.fillText('Lv'+G.weapons[k],x+22,y+4);ctx.textAlign='center';});
- ctx.fillStyle='#b2221c';roundRect(W-238,iconY-27,54,54,7);ctx.fill();ctx.fillStyle='#faf6eb';ctx.font='bold 30px serif';ctx.textAlign='center';ctx.fillText('俠',W-211,iconY+11);
+ ctx.fillStyle='#b2221c';roundRect(W-238,iconY-27,54,54,7);ctx.fill();ctx.fillStyle='#faf6eb';ctx.font='bold 30px serif';ctx.textAlign='center';ctx.font='bold '+(LANG==='zh'?30:19)+'px serif';ctx.fillText(LANG==='zh'?'俠':'XIA',W-211,iconY+11);
  let envoyEnd=iconY+24;
  if(G.ending!=='defeat'){ctx.fillStyle='#5c4a36';ctx.font='13px serif';envoyEnd=wrapText(t().ink\u4f7f,W/2,iconY+42,W-420,18);}
  const btnY=Math.min(H-74,Math.max(envoyEnd+16,iconY+58));
@@ -509,7 +514,8 @@ function drawEnding(){if(ART.ending&&ART.ending.complete&&ART.ending.naturalWidt
  ctx.fillStyle='#4c4034';roundRect(W/2+30,btnY,200,40,9);ctx.fill();
  ctx.fillStyle='#f3ead8';ctx.fillText(t().toTitle,W/2+130,btnY+26);
  clickZones.push({x:W/2+30,y:btnY,w:200,h:40,fn:()=>{state='title';}});}
-function ledger(title,rows,x,y){ctx.fillStyle='#211d19';ctx.font='bold 16px serif';ctx.textAlign='left';ctx.fillText(title,x,y);
+const LEDGER_EN={'橋頭救老人':'Saved the old man','鎮口護村民':'Guarded the villagers','救少鏢頭':'Saved Shen','不救少鏢頭':'Left Shen','救受傷鏢師':'Saved escort','不救鏢師':'Left escort','不救並奪財':'Robbed escort','奪財':'Robbed','買藥':'Medicine','拾得錢袋':'Coin pouch'};
+function ledger(title,rows,x,y){rows=rows.map(([l,n])=>[LANG==='en'?(LEDGER_EN[l]||l):l,n]);ctx.fillStyle='#211d19';ctx.font='bold 16px serif';ctx.textAlign='left';ctx.fillText(title,x,y);
  ctx.font='14.5px serif';rows.forEach(([l,n],i)=>{ctx.fillStyle='#3d352b';ctx.fillText(l,x,y+24+i*21);
   ctx.textAlign='right';ctx.fillStyle=n<0?'#a33327':'#3d352b';ctx.fillText((n>0&&i>0&&i<rows.length-1?'+':'')+n,x+235,y+24+i*21);ctx.textAlign='left';});}
 function render(){clickZones=[];ctx.save();
@@ -546,6 +552,14 @@ function render(){clickZones=[];ctx.save();
   ctx.fillStyle='#211d19';ctx.font='bold 25px serif';wrapText(banner.txt,W/2,140,w-50,30);
   if(banner.sub){ctx.font='15px serif';ctx.fillStyle='#a33327';wrapText(banner.sub,W/2,166,w-50,20);}ctx.restore();}
  if(flash>0){ctx.fillStyle='rgba(163,51,39,'+flash*.5+')';ctx.fillRect(0,0,W,H);flash-=.016;}
+ if(player&&player.downed>0){ctx.fillStyle='rgba(24,20,17,.45)';ctx.fillRect(0,0,W,H);
+  ctx.textAlign='center';ctx.fillStyle='#f3ead8';ctx.font='bold 34px serif';
+  ctx.fillText(LANG==='zh'?'傷重倒地':'Badly Wounded',W/2,H/2-58);
+  ctx.font='bold 92px serif';ctx.fillStyle='#c0392b';
+  ctx.fillText(Math.ceil(player.downed),W/2,H/2+34);
+  ctx.font='19px serif';ctx.fillStyle='#f3ead8';
+  ctx.fillText(G.lives>0?(LANG==='zh'?('還剩 '+G.lives+' 命，倒數後起身'):('Lives left '+G.lives+' — rise when the count ends'))
+   :(LANG==='zh'?'三命耗盡……':'No lives remain…'),W/2,H/2+78);}
  if(state==='dialog')drawDialog();
  if(state==='choice')drawChoice();
  if(paused){ctx.fillStyle='rgba(24,20,17,.6)';ctx.fillRect(0,0,W,H);
