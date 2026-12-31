@@ -150,10 +150,10 @@ function addRep(n,label){G.rep=clamp(G.rep+n,20,120);G.repLog.push([label,n]);fl
 function addSilver(n,label,enc){G.silver+=n;if(enc)G.encLoot+=n;else if(n>0)G.waveLoot+=n;if(label)G.silverLog.push([label,n]);floatText(player.x+30,player.y-30,(n>0?'+':'')+n+' '+(LANG==='zh'?'兩':'taels'),'#8a6d2f');}
 function repTitle(){return G.rep>=70?t().titles[3]:G.rep>=55?t().titles[2]:G.rep>=40?t().titles[1]:t().titles[0];}
 function showBanner(txt,sub){banner={txt,sub:sub||'',t:0};}
-function startDialog(lines,next){dialog={lines,i:0,next};state='dialog';}
+function startDialog(lines,next){banner=null;dialog={lines,i:0,next};state='dialog';} // V8: no banner over dialog/choice title
 function advance(){if(state==='dialog'&&dialog){dialog.i++;sfx.choice();if(dialog.i>=dialog.lines.length){const n=dialog.next;dialog=null;n&&n();}}
  else if(state==='title')beginRun();}
-function startChoice(title,opts,next,timeoutOpt){choiceUI={title,opts,next,t:0,limit:25,timeoutOpt:timeoutOpt||0};state='choice';}
+function startChoice(title,opts,next,timeoutOpt){banner=null;choiceUI={title,opts,next,t:0,limit:25,timeoutOpt:timeoutOpt||0};state='choice';}
 function pickChoice(i){const c=choiceUI;choiceUI=null;sfx.choice();if(typeof i==='function')i();else c.next(i);}
 let clickZones=[];
 function click(p){for(const z of clickZones){if(p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h){z.fn();return;}}
@@ -428,13 +428,14 @@ function drawHero(p){
  const alpha=(p.invuln>0&&p.downed<=0&&Math.floor(time*14)%2)?.45:1;
  shadow(p.x,p.y+16,26*(1+bob*.012));
  // swing afterimages (concept sprite, fading)
- for(const g of ghosts)drawSprite(ART.hero,g.x,g.y+50,300,g.faceS,.20*(1-g.t/g.life),-.12*Math.sign(g.faceS||1));
+ const hh=clamp(96+p.y*.36,150,252),hy=Math.max(p.y+50,hh+8); // V8: depth scale by p.y + draw floor, head never cropped at top edge
+ for(const g of ghosts){const gh=clamp(96+g.y*.36,150,252);drawSprite(ART.hero,g.x,Math.max(g.y+50,gh+8),gh,g.faceS,.20*(1-g.t/g.life),-.12*Math.sign(g.faceS||1));}
  // hero sprite cropped from approved V10 concept (topknot, white robe red lining, big brush + ink arc)
  // walk: bob + squash/stretch + lean, phase-offset; turn: faceS scaleX sweeps through 0 (flip transition)
- drawSprite(ART.hero,p.x,p.y+50+bob,300,p.faceS,alpha,
+ drawSprite(ART.hero,p.x,hy+bob,hh,p.faceS,alpha,
   p.lean+Math.sin(ph)*.028*mv-sw*.17*p.face+(p.hurtT>0?.06*p.face:0),stretch,squash);
  if(p.hurtT>0){const wi=whiteSprite(ART.hero);
-  if(wi)drawSprite(wi,p.x,p.y+50+bob,300,p.faceS,p.hurtT/.32*.55,p.lean,stretch,squash);}
+  if(wi)drawSprite(wi,p.x,hy+bob,hh,p.faceS,p.hurtT/.32*.55,p.lean,stretch,squash);}
  if(p.swingT>0){const pr=1-p.swingT/.28,head=p.swingA-1.15+pr*1.9;
   ctx.save();ctx.lineCap='round';
   for(let i=0;i<4;i++){const a1=head-i*.16,a0=a1-.55;
@@ -519,7 +520,7 @@ function drawHUD(){if(!G)return;
   ctx.fillText(LANG==='zh'?'一筆':'ULT',ux,uy+1);
   ctx.font='11px serif';ctx.fillText(full?(LANG==='zh'?'空白鍵':'SPACE'):Math.floor(G.ink)+'%',ux,uy+19);
   clickZones.push({x:ux-40,y:uy-40,w:80,h:80,fn:()=>castUlt()});}
- if(state==='play'&&G.stage===0&&G.playTime<6){panel(W/2-210,190,420,32,9); // below stage banner, no overlap
+ if(state==='play'&&G.stage===0&&G.playTime<6&&!banner&&!(G.ultT>0)){panel(W/2-210,190,420,32,9); // V8: hint fades out under banner/ult
   ctx.fillStyle='#2b2620';ctx.font='15px serif';ctx.textAlign='center';ctx.fillText(t().hint,W/2,211);}}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function wrapText(txt,x,y,maxW,lh){const chars=LANG==='zh'?txt.split(''):txt.split(' ');let line='',yy=y;
@@ -599,7 +600,7 @@ function drawEnding(){if(ART.ending&&ART.ending.complete&&ART.ending.naturalWidt
  ctx.fillStyle='#b2221c';roundRect(W-238,iconY-27,54,54,7);ctx.fill();ctx.fillStyle='#faf6eb';ctx.font='bold 30px serif';ctx.textAlign='center';ctx.font='bold '+(LANG==='zh'?30:19)+'px serif';ctx.fillText(LANG==='zh'?'俠':'XIA',W-211,iconY+11);
  let envoyEnd=iconY+24;
  if(G.ending!=='defeat'){ctx.fillStyle='#5c4a36';ctx.font='13px serif';envoyEnd=wrapText(t().ink\u4f7f,W/2,iconY+42,W-420,18);}
- const btnY=Math.min(H-74,Math.max(envoyEnd+16,iconY+58));
+ const btnY=H-74; // V8: fixed button row, no float with ending text length
  ctx.fillStyle='#a33327';roundRect(W/2-230,btnY,200,40,9);ctx.fill();
  ctx.fillStyle='#f3ead8';ctx.font='bold 18px serif';ctx.fillText(t().again,W/2-130,btnY+26);
  clickZones.push({x:W/2-230,y:btnY,w:200,h:40,fn:beginRun});
@@ -657,10 +658,14 @@ function render(){clickZones=[];ctx.save();
  for(const f of floats){ctx.save();ctx.globalAlpha=1-f.t/1.6;ctx.fillStyle=f.color;
   ctx.font=(f.big?'bold 19px':'bold 15px')+' serif';ctx.textAlign='center';ctx.fillText(f.txt,f.x,f.y-f.t*34);ctx.restore();}
  if(banner){ctx.save();ctx.globalAlpha=clamp(2.6-banner.t,0,1);ctx.textAlign='center';
-  ctx.fillStyle='rgba(250,246,235,.94)';const w=Math.min(W-48,Math.max(340,ctx.measureText(banner.txt).width+120));
-  roundRect(W/2-w/2,104,w,banner.sub?74:52,12);ctx.fill();
-  ctx.fillStyle='#211d19';ctx.font='bold 25px serif';wrapText(banner.txt,W/2,140,w-50,30);
-  if(banner.sub){ctx.font='15px serif';ctx.fillStyle='#a33327';wrapText(banner.sub,W/2,166,w-50,20);}ctx.restore();}
+  ctx.font='bold 25px serif';const w=Math.min(W-48,Math.max(340,ctx.measureText(banner.txt).width+120));
+  const toks=LANG==='zh'?banner.txt.split(''):banner.txt.split(' ');let ln=1,cur='';
+  for(const tk of toks){const test=LANG==='zh'?cur+tk:cur+(cur?' ':'')+tk;
+   if(ctx.measureText(test).width>w-50&&cur){ln++;cur=tk;}else cur=test;}
+  const bh=52+(ln-1)*30+(banner.sub?22:0); // V8: adaptive height, 2nd line stays inside panel
+  ctx.fillStyle='rgba(250,246,235,.94)';roundRect(W/2-w/2,104,w,bh,12);ctx.fill();
+  ctx.fillStyle='#211d19';wrapText(banner.txt,W/2,140,w-50,30);
+  if(banner.sub){ctx.font='15px serif';ctx.fillStyle='#a33327';wrapText(banner.sub,W/2,140+(ln-1)*30+26,w-50,20);}ctx.restore();}
  if(flash>0){ctx.fillStyle='rgba(163,51,39,'+flash*.5+')';ctx.fillRect(0,0,W,H);flash-=.016;}
  if(player&&player.downed>0){ctx.fillStyle='rgba(24,20,17,.45)';ctx.fillRect(0,0,W,H);
   ctx.textAlign='center';ctx.fillStyle='#f3ead8';ctx.font='bold 34px serif';
