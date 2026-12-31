@@ -141,7 +141,7 @@ addEventListener('pointerup',()=>pointer.down=false);
 function togglePause(){if(state==='play'||state==='dialog'||state==='choice'){paused=!paused;}}
 document.getElementById('pauseBtn').onclick=()=>{audio();togglePause();};
 document.getElementById('sndBtn').onclick=e=>{sndOn=!sndOn;e.target.textContent=sndOn?'♪':'✕';};
-document.getElementById('langBtn').onclick=e=>{LANG=LANG==='zh'?'en':'zh';e.target.textContent=LANG==='zh'?'EN':'中文';};
+document.getElementById('langBtn').onclick=e=>{const old=LANG;LANG=LANG==='zh'?'en':'zh';e.target.textContent=LANG==='zh'?'EN':'中文';if(typeof banner!=='undefined'&&banner){const map=v=>{for(const k in T[old]){const a=T[old][k],b=T[LANG][k];if(Array.isArray(a)&&typeof a[0]==='string'){const i=a.indexOf(v);if(i>=0)return b[i];}else if(a===v&&typeof b==='string')return b;}return null;};const nt=map(banner.txt);if(nt)banner.txt=nt;else banner=null;if(banner&&banner.sub){const ns=map(banner.sub);banner.sub=ns||'';}}}; // V7: refresh/clear banner on lang switch
 document.getElementById('langBtn').textContent=LANG==='zh'?'EN':'中文';
 // ---------- helpers ----------
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=(a,b)=>a+Math.random()*(b-a);
@@ -216,7 +216,7 @@ function gainXp(n){G.xp+=n;while(G.xp>=G.xpNeed){G.xp-=G.xpNeed;G.level++;G.xpNe
 function levelChoice(){const pool=['ring','bolt','slam','star'].filter(k=>G.weapons[k]<5)
  .concat(['speed','magnet'].filter(k=>G.passives[k]<3)).concat(G.lives<G.maxLives||G.maxLives<5?['vital']:[]);
  const opts=[];const p=pool.slice();
- while(opts.length<3&&p.length)opts.push(p.splice(Math.floor(Math.random()*p.length),1)[0]);
+ while(opts.length<3&&p.length)opts.push(p.splice(Math.floor(Math.random()*p.length),1)[0]); if(!G.firstPickDone){G.firstPickDone=true;if(!opts.includes('bolt')&&pool.includes('bolt'))opts[0]='bolt';} // V7: first level-up always offers triangle
  if(!opts.length){pendingLevel=0;state='play';return;}
  startChoice(t().levelUp+'  Lv'+G.level,opts.map(k=>({label:t().weapons[k][0]+(G.weapons[k]?' Lv'+(G.weapons[k]+1):''),desc:t().weapons[k][1],key:k})),i=>{
   const k=opts[i];
@@ -376,7 +376,7 @@ function feathered(im){let c=FEATHERED.get(im);if(c)return c;
  g.fillStyle=rg;g.fillRect(-c.width/2,-c.width/2,c.width,c.width);g.restore();
  FEATHERED.set(im,c);return c;}
 function drawSprite(im,x,y,h,face,alpha,rot,sx,sy){if(!im||!im.complete||!im.naturalWidth)return false;
- const w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.translate(x,y);ctx.scale((face||1)*(sx||1),sy||1);
+ const w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.translate(x,y);const fs=(face||1);ctx.scale(Math.sign(fs||1)*Math.max(.35,Math.abs(fs))*(sx||1),sy||1); // V7: turn flip min width .35, no hairline
  if(rot)ctx.rotate(rot);if(alpha!=null)ctx.globalAlpha=alpha;
  ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();return true;}
 const WHITE=new Map();
@@ -511,13 +511,14 @@ function drawHUD(){if(!G)return;
  ctx.strokeStyle='#5c4a36';ctx.lineWidth=1;roundRect(260,H-30,412,9,4);ctx.stroke();
   // ultimate button (space / tap): ink gauge
   const ux=W-70,uy=H-70,full=G.ink>=100; // safe area: 32px from right/bottom edges
+  if(state!=='dialog'&&state!=='choice'){ // V7 blocker: dialog panel must not cover ULT
   ctx.save();if(full){ctx.shadowColor='#a33327';ctx.shadowBlur=16+Math.sin(time*8)*7;}
   ctx.fillStyle=full?'#8f1f16':'rgba(250,246,235,.92)';ctx.beginPath();ctx.arc(ux,uy,38,0,6.29);ctx.fill();ctx.restore();
   ctx.strokeStyle='#2b2620';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ux,uy,38,-Math.PI/2,-Math.PI/2+6.29*clamp(G.ink/100,0,1));ctx.stroke();
   ctx.fillStyle=full?'#f3ead8':'#2b2620';ctx.font='bold 19px serif';ctx.textAlign='center';
   ctx.fillText(LANG==='zh'?'一筆':'ULT',ux,uy+1);
   ctx.font='11px serif';ctx.fillText(full?(LANG==='zh'?'空白鍵':'SPACE'):Math.floor(G.ink)+'%',ux,uy+19);
-  clickZones.push({x:ux-40,y:uy-40,w:80,h:80,fn:()=>castUlt()});
+  clickZones.push({x:ux-40,y:uy-40,w:80,h:80,fn:()=>castUlt()});}
  if(state==='play'&&G.stage===0&&G.playTime<6){panel(W/2-210,190,420,32,9); // below stage banner, no overlap
   ctx.fillStyle='#2b2620';ctx.font='15px serif';ctx.textAlign='center';ctx.fillText(t().hint,W/2,211);}}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
