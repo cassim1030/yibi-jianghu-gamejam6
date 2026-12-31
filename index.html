@@ -4,9 +4,10 @@
 <title>一筆江湖・石橋鏢局 | One Brush Jianghu</title>
 <style>
 html,body{margin:0;padding:0;background:#1a1712;height:100%;overflow:hidden;font-family:"Noto Serif TC","Songti TC",serif}
-#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
 canvas{background:#efe7d6;box-shadow:0 0 60px #000;touch-action:none;cursor:crosshair}
-#bar{position:fixed;top:8px;right:10px;z-index:5;display:flex;gap:6px}
+#bar{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:5;display:flex;gap:6px}
+@media (max-width:760px){#bar{top:calc(4px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));gap:4px}#bar button{padding:3px 8px;font-size:12px}}
 #bar button{background:rgba(38,32,26,.85);color:#efe7d6;border:1px solid #8a7a5f;border-radius:6px;padding:5px 12px;font-family:inherit;font-size:14px;cursor:pointer}
 #bar button:hover{background:rgba(90,40,30,.9)}
 </style></head><body>
@@ -16,16 +17,17 @@ canvas{background:#efe7d6;box-shadow:0 0 60px #000;touch-action:none;cursor:cros
 "use strict";
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const W=960,H=540;
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';}
-addEventListener('resize',fit);fit();
+function fit(){const vw=visualViewport?visualViewport.width:innerWidth,vh=visualViewport?visualViewport.height:innerHeight;
+ const s=Math.min((vw-24)/W,(vh-24)/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';}
+addEventListener('resize',fit);if(visualViewport)visualViewport.addEventListener('resize',fit);fit();
 // ---------- i18n ----------
 let LANG=(navigator.language||'en').toLowerCase().startsWith('zh')?'zh':'en';
 const T={
-zh:{title:'一筆江湖・石橋鏢局',sub:'拖動走位，筆自動揮擊',start:'提筆入江湖',skip:'跳過劇情 ▸',rep:'江湖名聲',silver:'銀兩',lives:'命',lv:'境界',
+zh:{title:'一筆江湖・石橋鏢局',sub:'拖動走位 · 空白鍵／點「一筆」放大招',start:'提筆入江湖',skip:'跳過劇情 ▸',rep:'江湖名聲',silver:'銀兩',lives:'命',lv:'境界',
 titles:['無名客','小有名氣','俠名在外','名動江湖'],pause:'暫停',resume:'繼續',again:'再戰一局',toTitle:'回標題',
 stage:['橋頭・過路錢','鎮口・護村民','山道・佔山弓手','石橋・決戰黑風刀'],
 intro:[['旁白','江南石橋鎮。攤子翻倒，銅錢滾向橋邊，老人踉蹌——黑風寨嘍囉討過路錢。'],['俠客','給條活路。'],['嘍囉','哪來的窮酸，敢管黑風寨的閒事？'],['旁白','筆尖截住一枚銅錢。路見不平，拔筆相助。']],
-hint:'拖動走位，筆自動揮擊',waveClear:'清場！',pickupSilver:'拾得錢袋',repUp:'名聲',oldMan:'橋頭救老人',villagers:'鎮口護村民',
+hint:'拖動走位 · 空白鍵／點「一筆」放大招',waveClear:'清場！',pickupSilver:'拾得錢袋',repUp:'名聲',oldMan:'橋頭救老人',villagers:'鎮口護村民',
 token:[['旁白','嘍囉腰牌掉落，背面半個「威」字，一道極淺刀痕——連刀痕都翻鑄了出來。'],['俠客','……（拾起，只看一眼，沒說破）']],
 sanniang:[['柳三娘','黑風寨那位，十年前也是走鏢的人。走鏢的人落草，多半不是為了錢。']],
 nightTitle:'老闆娘夜話（今夜只談一樁）',buyMed:'買藥（回滿一命）',buyMedD:'賽孟嘗特製金創藥',hear:'聽舊事',hearD:'不回血，補一段恩怨',credit:'賒帳（銀兩不足）',
@@ -63,11 +65,11 @@ loneRob:['獨行客','秘笈在手，江湖再無此人。'],
 defeat:['敗北','勝敗乃兵家常事。養好傷，江湖再見。']},
 ink使:'墨衣使：「燕小六要銀子，陸天雄要公道。我只要那只箱子。他只是我最便宜的刀。筆不錯，可惜跟錯了主人。」',
 thanks:'村民：「多謝俠客！」',aqi:'阿七：「好！」',timeout:'（逾時，依江湖規矩處置）'},
-en:{title:'ONE BRUSH JIANGHU',sub:'Drag to move — your brush strikes on its own',start:'Take up the brush',skip:'Skip ▸',rep:'Reputation',silver:'Silver',lives:'Lives',lv:'Level',
+en:{title:'ONE BRUSH JIANGHU',sub:'Drag to move · SPACE / tap ULT for ultimate',start:'Take up the brush',skip:'Skip ▸',rep:'Reputation',silver:'Silver',lives:'Lives',lv:'Level',
 titles:['Nameless','Known a Little','Name Spreading','Renowned'],pause:'Paused',resume:'Resume',again:'Play Again',toTitle:'Title',
 stage:['Bridgehead — Toll Money','Town Gate — Guard the Villagers','Mountain Road — Archers','Stone Bridge — Black Wind Blade'],
 intro:[['Narrator','Stone Bridge Town, Jiangnan. A stall overturns, coins roll to the bridge edge, an old man stumbles — Black Wind bandits demand toll.'],['Swordsman','Leave them a way to live.'],['Bandit','Who dares meddle with Black Wind Stronghold?'],['Narrator','The brush tip pins a coin. Where there is injustice, draw the brush.']],
-hint:'Drag to move — brush strikes automatically',waveClear:'Cleared!',pickupSilver:'Coin pouch',repUp:'Rep',oldMan:'Saved the old man',villagers:'Guarded the villagers',
+hint:'Drag to move · SPACE / tap ULT for ultimate',waveClear:'Cleared!',pickupSilver:'Coin pouch',repUp:'Rep',oldMan:'Saved the old man',villagers:'Guarded the villagers',
 token:[['Narrator','A bandit waist-token falls: half the character “Wei”, one shallow knife scar — even the scar was recast.'],['Swordsman','…(picks it up, says nothing)']],
 sanniang:[['Liu Sanniang','The Black Wind chief escorted caravans ten years ago. Escorts who turn bandit rarely do it for money.']],
 nightTitle:'Night talk with the innkeeper (one topic only)',buyMed:'Buy medicine (restore 1 life)',buyMedD:'Her famous wound salve',hear:'Hear the old story',hearD:'No healing; learn the grudge',credit:'On credit (not enough silver)',
@@ -164,7 +166,7 @@ const STAGES=[
  {waves:[['bow','bow','knife','shield'],['bow','stone','knife','knife','shield'],['niu','knife','bow','stone']],loot:20,bg:2},
  {waves:[['yan','knife','shield'],['lu']],loot:0,bg:3}];
 function startStage(i){G.stage=i;G.wave=0;state='play';player.x=W/2;player.y=H-110;enemies=[];eprojs=[];
- showBanner(t().stage[i],i===0?t().hint:'');spawnWave();}
+ showBanner(t().stage[i],'');spawnWave();}
 function spawnWave(){const st=STAGES[G.stage];if(G.wave>=st.waves.length){stageClear();return;}
  st.waves[G.wave].forEach((type,k)=>{const a=(k/st.waves[G.wave].length)*Math.PI*2;
   spawnEnemy(type,clamp(W/2+Math.cos(a)*rnd(210,310),90,W-90),clamp(300+Math.sin(a)*rnd(50,95),185,385));});}
@@ -500,23 +502,23 @@ function drawHUD(){if(!G)return;
   for(let d=0;d<5;d++){ctx.fillStyle=d<lv?'#8f1f16':'rgba(60,48,34,.75)';
    ctx.beginPath();ctx.arc(x-12+d*6,y+23,2.1,0,6.29);ctx.fill();}ctx.restore();});
  // ink-drop XP scroll bar bottom center
- panel(252,H-52,470,40,10);
+ panel(240,H-52,452,40,10);
  ctx.fillStyle='#2b2620';ctx.font='bold 12px serif';ctx.textAlign='center';
- ctx.fillText((LANG==='zh'?'墨滴經驗':'Ink XP')+'  '+t().lv+' '+G.level+'  '+G.xp+'/'+G.xpNeed,487,H-36);
- ctx.fillStyle='#e7dcc4';roundRect(272,H-30,430,9,4);ctx.fill();
- ctx.fillStyle='#0d0b09';if(G.xp>0){roundRect(272,H-30,Math.max(9,430*clamp(G.xp/G.xpNeed,0,1)),9,4);ctx.fill();}
- ctx.strokeStyle='#5c4a36';ctx.lineWidth=1;roundRect(272,H-30,430,9,4);ctx.stroke();
+ ctx.fillText((LANG==='zh'?'墨滴經驗':'Ink XP')+'  '+t().lv+' '+G.level+'  '+G.xp+'/'+G.xpNeed,466,H-36);
+ ctx.fillStyle='#e7dcc4';roundRect(260,H-30,412,9,4);ctx.fill();
+ ctx.fillStyle='#0d0b09';if(G.xp>0){roundRect(260,H-30,Math.max(9,412*clamp(G.xp/G.xpNeed,0,1)),9,4);ctx.fill();}
+ ctx.strokeStyle='#5c4a36';ctx.lineWidth=1;roundRect(260,H-30,412,9,4);ctx.stroke();
   // ultimate button (space / tap): ink gauge
-  const ux=W-64,uy=H-64,full=G.ink>=100;
+  const ux=W-70,uy=H-70,full=G.ink>=100; // safe area: 32px from right/bottom edges
   ctx.save();if(full){ctx.shadowColor='#a33327';ctx.shadowBlur=16+Math.sin(time*8)*7;}
-  ctx.fillStyle=full?'#8f1f16':'rgba(250,246,235,.92)';ctx.beginPath();ctx.arc(ux,uy,40,0,6.29);ctx.fill();ctx.restore();
-  ctx.strokeStyle='#2b2620';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ux,uy,40,-Math.PI/2,-Math.PI/2+6.29*clamp(G.ink/100,0,1));ctx.stroke();
+  ctx.fillStyle=full?'#8f1f16':'rgba(250,246,235,.92)';ctx.beginPath();ctx.arc(ux,uy,38,0,6.29);ctx.fill();ctx.restore();
+  ctx.strokeStyle='#2b2620';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ux,uy,38,-Math.PI/2,-Math.PI/2+6.29*clamp(G.ink/100,0,1));ctx.stroke();
   ctx.fillStyle=full?'#f3ead8':'#2b2620';ctx.font='bold 19px serif';ctx.textAlign='center';
   ctx.fillText(LANG==='zh'?'一筆':'ULT',ux,uy+1);
   ctx.font='11px serif';ctx.fillText(full?(LANG==='zh'?'空白鍵':'SPACE'):Math.floor(G.ink)+'%',ux,uy+19);
-  clickZones.push({x:ux-42,y:uy-42,w:84,h:84,fn:()=>castUlt()});
- if(state==='play'&&G.stage===0&&G.playTime<6){panel(W/2-170,108,340,32,9);
-  ctx.fillStyle='#2b2620';ctx.font='15px serif';ctx.textAlign='center';ctx.fillText(t().hint,W/2,129);}}
+  clickZones.push({x:ux-40,y:uy-40,w:80,h:80,fn:()=>castUlt()});
+ if(state==='play'&&G.stage===0&&G.playTime<6){panel(W/2-210,190,420,32,9); // below stage banner, no overlap
+  ctx.fillStyle='#2b2620';ctx.font='15px serif';ctx.textAlign='center';ctx.fillText(t().hint,W/2,211);}}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function wrapText(txt,x,y,maxW,lh){const chars=LANG==='zh'?txt.split(''):txt.split(' ');let line='',yy=y;
  for(const c of chars){const test=LANG==='zh'?line+c:line+(line?' ':'')+c;
@@ -555,7 +557,7 @@ function drawTitle(){
  ctx.strokeStyle='rgba(90,74,54,.8)';ctx.lineWidth=1.6;roundRect(452,58,462,300,14);ctx.stroke();
  ctx.fillStyle='#211d19';ctx.textAlign='center';
  ctx.font='bold '+(LANG==='zh'?46:38)+'px "Noto Serif TC",serif';wrapText(t().title,683,LANG==='zh'?140:122,420,46);
- ctx.font='18px serif';ctx.fillStyle='#5c4a36';ctx.fillText(t().sub,683,214);
+ ctx.font=(LANG==='zh'?'18px':'15.5px')+' serif';ctx.fillStyle='#5c4a36';ctx.fillText(t().sub,683,214);
  ctx.font='16px serif';ctx.fillText('○ △ □ ☆  SHAPE UP',683,242);
  ctx.fillStyle='#a33327';roundRect(565,262,236,54,10);ctx.fill();
  ctx.fillStyle='#f3ead8';ctx.font='bold 23px serif';ctx.fillText(t().start,683,297);
@@ -649,7 +651,7 @@ function render(){clickZones=[];ctx.save();
  for(const f of floats){ctx.save();ctx.globalAlpha=1-f.t/1.6;ctx.fillStyle=f.color;
   ctx.font=(f.big?'bold 19px':'bold 15px')+' serif';ctx.textAlign='center';ctx.fillText(f.txt,f.x,f.y-f.t*34);ctx.restore();}
  if(banner){ctx.save();ctx.globalAlpha=clamp(2.6-banner.t,0,1);ctx.textAlign='center';
-  ctx.fillStyle='rgba(250,246,235,.94)';const w=Math.max(340,ctx.measureText(banner.txt).width+120);
+  ctx.fillStyle='rgba(250,246,235,.94)';const w=Math.min(W-48,Math.max(340,ctx.measureText(banner.txt).width+120));
   roundRect(W/2-w/2,104,w,banner.sub?74:52,12);ctx.fill();
   ctx.fillStyle='#211d19';ctx.font='bold 25px serif';wrapText(banner.txt,W/2,140,w-50,30);
   if(banner.sub){ctx.font='15px serif';ctx.fillStyle='#a33327';wrapText(banner.sub,W/2,166,w-50,20);}ctx.restore();}
