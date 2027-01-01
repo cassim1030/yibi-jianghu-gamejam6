@@ -202,7 +202,7 @@ function escortChoice(){escortDone=true;startChoice(t().escortTitle,[
  if(i===0){addRep(10,LANG==='zh'?'救受傷鏢師':'Saved escort');gainXp(8);showBanner(t().escSaved,'');}
  else if(i===1){addRep(-10,LANG==='zh'?'不救鏢師':'Left escort');for(let k=0;k<6;k++)dropInk(player.x+rnd(-90,90),player.y+rnd(-60,60));showBanner(t().escLeft,'');}
  else{G.robbed=true;addRep(-15,LANG==='zh'?'不救並奪財':'Robbed escort');addSilver(20,LANG==='zh'?'奪財':'Robbed',true);showBanner(t().escRobbed,'');}
- state='play';},()=>{state='play';});}
+ state='play';},1);}
 function finalChoice(){startChoice(t().choiceTitle,[
  {label:t().spare,desc:t().spareD},{label:t().arrest,desc:t().arrestD},{label:t().break,desc:t().breakD}],i=>{
  G.choice=i;calcEnding();state='ending';sfx.end();},1);}
