@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2711%27 fill=%27none%27 stroke=%27%23a33327%27 stroke-width=%274%27/%3E%3C/svg%3E">
 <title>一筆江湖・石橋鏢局 | One Brush Jianghu</title>
 <style>
 html,body{margin:0;padding:0;background:#1a1712;height:100%;overflow:hidden;font-family:"Noto Serif TC","Songti TC",serif}
@@ -23,11 +24,11 @@ addEventListener('resize',fit);if(visualViewport)visualViewport.addEventListener
 // ---------- i18n ----------
 let LANG=(navigator.language||'en').toLowerCase().startsWith('zh')?'zh':'en';
 const T={
-zh:{title:'一筆江湖・石橋鏢局',sub:'拖動走位 · 空白鍵／點「一筆」放大招',start:'提筆入江湖',skip:'跳過劇情 ▸',rep:'江湖名聲',silver:'銀兩',lives:'命',lv:'境界',
+zh:{title:'一筆江湖・石橋鏢局',sub:'拖動走位 · ○△□☆ 四形武學升級 · 空白鍵放大招',start:'提筆入江湖',skip:'跳過劇情 ▸',rep:'江湖名聲',silver:'銀兩',lives:'命',lv:'境界',
 titles:['無名客','小有名氣','俠名在外','名動江湖'],pause:'暫停',resume:'繼續',again:'再戰一局',toTitle:'回標題',
 stage:['橋頭・過路錢','鎮口・護村民','山道・佔山弓手','石橋・決戰黑風刀'],
 intro:[['旁白','江南石橋鎮。攤子翻倒，銅錢滾向橋邊，老人踉蹌——黑風寨嘍囉討過路錢。'],['俠客','給條活路。'],['嘍囉','哪來的窮酸，敢管黑風寨的閒事？'],['旁白','筆尖截住一枚銅錢。路見不平，拔筆相助。']],
-hint:'拖動走位 · 空白鍵／點「一筆」放大招',waveClear:'清場！',pickupSilver:'拾得錢袋',repUp:'名聲',oldMan:'橋頭救老人',villagers:'鎮口護村民',
+hint:'拖動走位 · 空白鍵／點「一筆」放大招',waveClear:'清場！',tapContinue:'點按繼續',pickupSilver:'拾得錢袋',repUp:'名聲',oldMan:'橋頭救老人',villagers:'鎮口護村民',
 token:[['旁白','嘍囉腰牌掉落，背面半個「威」字，一道極淺刀痕——連刀痕都翻鑄了出來。'],['俠客','……（拾起，只看一眼，沒說破）']],
 sanniang:[['柳三娘','黑風寨那位，十年前也是走鏢的人。走鏢的人落草，多半不是為了錢。']],
 nightTitle:'老闆娘夜話（今夜只談一樁）',buyMed:'買藥（回滿一命）',buyMedD:'賽孟嘗特製金創藥',hear:'聽舊事',hearD:'不回血，補一段恩怨',credit:'賒帳（銀兩不足）',
@@ -65,11 +66,11 @@ loneRob:['獨行客','秘笈在手，江湖再無此人。'],
 defeat:['敗北','勝敗乃兵家常事。養好傷，江湖再見。']},
 ink使:'墨衣使：「燕小六要銀子，陸天雄要公道。我只要那只箱子。他只是我最便宜的刀。筆不錯，可惜跟錯了主人。」',
 thanks:'村民：「多謝俠客！」',aqi:'阿七：「好！」',timeout:'（逾時，依江湖規矩處置）'},
-en:{title:'ONE BRUSH JIANGHU',sub:'Drag to move · SPACE / tap ULT for ultimate',start:'Take up the brush',skip:'Skip ▸',rep:'Reputation',silver:'Silver',lives:'Lives',lv:'Level',
+en:{title:'ONE BRUSH JIANGHU',sub:'Drag to move · ○△□☆ shape arts · SPACE for ultimate',start:'Take up the brush',skip:'Skip ▸',rep:'Reputation',silver:'Silver',lives:'Lives',lv:'Level',
 titles:['Nameless','Known a Little','Name Spreading','Renowned'],pause:'Paused',resume:'Resume',again:'Play Again',toTitle:'Title',
 stage:['Bridgehead — Toll Money','Town Gate — Guard the Villagers','Mountain Road — Archers','Stone Bridge — Black Wind Blade'],
 intro:[['Narrator','Stone Bridge Town, Jiangnan. A stall overturns, coins roll to the bridge edge, an old man stumbles — Black Wind bandits demand toll.'],['Swordsman','Leave them a way to live.'],['Bandit','Who dares meddle with Black Wind Stronghold?'],['Narrator','The brush tip pins a coin. Where there is injustice, draw the brush.']],
-hint:'Drag to move · SPACE / tap ULT for ultimate',waveClear:'Cleared!',pickupSilver:'Coin pouch',repUp:'Rep',oldMan:'Saved the old man',villagers:'Guarded the villagers',
+hint:'Drag to move · SPACE / tap ULT for ultimate',waveClear:'Cleared!',tapContinue:'Tap to continue',pickupSilver:'Coin pouch',repUp:'Rep',oldMan:'Saved the old man',villagers:'Guarded the villagers',
 token:[['Narrator','A bandit waist-token falls: half the character “Wei”, one shallow knife scar — even the scar was recast.'],['Swordsman','…(picks it up, says nothing)']],
 sanniang:[['Liu Sanniang','The Black Wind chief escorted caravans ten years ago. Escorts who turn bandit rarely do it for money.']],
 nightTitle:'Night talk with the innkeeper (one topic only)',buyMed:'Buy medicine (restore 1 life)',buyMedD:'Her famous wound salve',hear:'Hear the old story',hearD:'No healing; learn the grudge',credit:'On credit (not enough silver)',
@@ -129,7 +130,8 @@ function newGame(){G={stage:0,wave:0,rep:30,silver:20,lives:3,maxLives:3,level:1
  player={x:W/2,y:H/2+60,vx:0,vy:0,r:16,hp:100,maxHp:100,face:1,faceS:1,swingT:0,swingA:0,invuln:0,walk:0,moving:0,lean:0,hurtT:0,downed:0};
  enemies=[];projs=[];eprojs=[];drops=[];parts=[];floats=[];ghosts=[];hitStop=0;pendingLevel=0;}
 let player,enemies=[],projs=[],eprojs=[],drops=[],parts=[],floats=[],pendingLevel=0;
-let dialog=null,choiceUI=null,banner=null,stageState=null;
+let dialog=null,choiceUI=null,banner=null,stageState=null,waitTimer=null,waitNext=null;
+function scheduleWait(fn,ms){state='wait';waitNext=fn;waitTimer=setTimeout(()=>{waitNext=null;fn();},ms);}
 const keys={};let pointer={down:false,x:0,y:0};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause();
  if(e.key===' '&&state==='play'){e.preventDefault();castUlt();}else if(e.key===' '||e.key==='Enter')advance();});
@@ -157,7 +159,7 @@ function startChoice(title,opts,next,timeoutOpt){banner=null;choiceUI={title,opt
 function pickChoice(i){const c=choiceUI;choiceUI=null;sfx.choice();if(typeof i==='function')i();else c.next(i);}
 let clickZones=[];
 function click(p){for(const z of clickZones){if(p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h){z.fn();return;}}
- if(state==='dialog')advance();else if(state==='title')beginRun();}
+ if(state==='dialog')advance();else if(state==='title')beginRun();else if(state==='wait'&&waitNext){clearTimeout(waitTimer);const n=waitNext;waitNext=null;n();}}
 // ---------- flow ----------
 let seenIntro=false;function beginRun(){audio();startMusic();newGame();if(seenIntro)startStage(0);else{seenIntro=true;startDialog(t().intro,()=>startStage(0));}}
 const STAGES=[
@@ -175,13 +177,13 @@ function spawnEnemy(type,x,y){const base={knife:{hp:26,sp:62,r:15,dmg:9},bow:{hp
  const scale=1+G.stage*.18;
  enemies.push({type,x,y,hp:base.hp*scale,maxHp:base.hp*scale,sp:base.sp*rnd(.9,1.1),r:base.r,dmg:base.dmg,
   t:rnd(0,6),atkT:rnd(.6,1.4),flash:0,face:1,faceS:1,kx:0,ky:0,spawnT:.4,dying:0,boss:['niu','yan','lu'].includes(type),jadeDone:false,phase:0});}
-function stageClear(){const st=STAGES[G.stage];showBanner(t().waveClear,'');sfx.level();
+function stageClear(){const st=STAGES[G.stage];showBanner(t().waveClear,t().tapContinue);sfx.level();
  if(st.loot)addSilver(st.loot,t().pickupSilver);
  if(G.stage===0){addRep(10,t().oldMan);floatText(W/2,120,t().thanks,'#a33327',true);
-  setTimeout(()=>{startDialog(t().token,()=>startDialog(t().sanniang,()=>startStage(1)));},900);state='wait';}
- else if(G.stage===1){addRep(10,t().villagers);floatText(W/2,120,t().aqi,'#a33327',true);state='wait';setTimeout(nightTalk,900);}
- else if(G.stage===2){state='wait';setTimeout(()=>startDialog(t().cart,()=>startDialog(t().bossIntro,()=>startStage(3))),900);}
- else if(G.stage===3){state='wait';setTimeout(finalChoice,900);}}
+  scheduleWait(()=>{startDialog(t().token,()=>startDialog(t().sanniang,()=>startStage(1)));},900);}
+ else if(G.stage===1){addRep(10,t().villagers);floatText(W/2,120,t().aqi,'#a33327',true);scheduleWait(nightTalk,900);}
+ else if(G.stage===2){scheduleWait(()=>startDialog(t().cart,()=>startDialog(t().bossIntro,()=>startStage(3))),900);}
+ else if(G.stage===3){scheduleWait(finalChoice,900);}}
 function nightTalk(){const price=G.rep>=50?20:30,can=G.silver>=price;
  startChoice(t().nightTitle,[
   {label:(can?t().buyMed:t().credit)+' · '+price+(LANG==='zh'?'兩':' taels'),desc:t().buyMedD},
@@ -462,11 +464,11 @@ function drawBandit(e){
   if(wi)drawSprite(wi,e.x+e.face*lunge,e.y+42+bob,hh*pop,e.faceS??e.face,clamp(e.flash/.16,0,1)*.85,rot,st,sq);}
  if(e.spawnT>0){ctx.save();ctx.globalAlpha=e.spawnT/.4*.7;ctx.strokeStyle='#2b2620';ctx.lineWidth=3;
   ctx.beginPath();ctx.ellipse(e.x,e.y+40,(1-rise)*44+8,((1-rise)*44+8)*.34,0,0,6.29);ctx.stroke();ctx.restore();}
- if(e.boss&&!e.dead){const w=118;ctx.fillStyle='rgba(250,246,235,.92)';roundRect(e.x-w/2,e.y-hh+8,w,20,6);ctx.fill();
-  ctx.strokeStyle='#8a7a5f';ctx.lineWidth=1.2;roundRect(e.x-w/2,e.y-hh+8,w,20,6);ctx.stroke();
-  ctx.fillStyle='#8a5a3b';roundRect(e.x-w/2+3,e.y-hh+19,(w-6)*clamp(e.hp/e.maxHp,0,1),6,3);ctx.fill();
+ if(e.boss&&!e.dead){const w=118,py=e.y-hh+(e.type==='niu'?28:8); // niu plate +20px clear of HUDctx.fillStyle='rgba(250,246,235,.92)';roundRect(e.x-w/2,py,w,20,6);ctx.fill();
+  ctx.strokeStyle='#8a7a5f';ctx.lineWidth=1.2;roundRect(e.x-w/2,py,w,20,6);ctx.stroke();
+  ctx.fillStyle='#8a5a3b';roundRect(e.x-w/2+3,py+11,(w-6)*clamp(e.hp/e.maxHp,0,1),6,3);ctx.fill();
   ctx.fillStyle='#2b2620';ctx.font='bold 11px serif';ctx.textAlign='center';
-  ctx.fillText(t().enemyNames[e.type],e.x,e.y-hh+17);}
+  ctx.fillText(t().enemyNames[e.type],e.x,py+9);}
  else if(!e.dead&&e.hp<e.maxHp){ctx.fillStyle='rgba(250,246,235,.85)';roundRect(e.x-18,e.y-hh+22,36,7,3);ctx.fill();
   ctx.fillStyle='#a33327';roundRect(e.x-17,e.y-hh+23,34*clamp(e.hp/e.maxHp,0,1),5,2);ctx.fill();}}
 function drawHUD(){if(!G)return;
