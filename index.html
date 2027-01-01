@@ -513,8 +513,11 @@ function drawHUD(){if(!G)return;
   ctx.fillStyle='#e7dcc4';roundRect(446,38,328,12,6);ctx.fill();
   ctx.fillStyle='#8f1f16';if(boss.hp>0){roundRect(446,38,Math.max(12,328*clamp(boss.hp/boss.maxHp,0,1)),12,6);ctx.fill();}
   ctx.strokeStyle='#5c4a36';ctx.lineWidth=1.2;roundRect(446,38,328,12,6);ctx.stroke();
-  ctx.strokeStyle='#211d19';ctx.lineWidth=2.4;ctx.beginPath();
-  ctx.moveTo(446+328*.5,34);ctx.lineTo(446+328*.5,54);ctx.stroke();}
+  ctx.strokeStyle='#fff8ea';ctx.lineWidth=6;ctx.beginPath();
+  ctx.moveTo(446+328*.5,32);ctx.lineTo(446+328*.5,56);ctx.stroke();
+  ctx.strokeStyle='#211d19';ctx.lineWidth=3;ctx.beginPath();
+  ctx.moveTo(446+328*.5,32);ctx.lineTo(446+328*.5,56);ctx.stroke();
+  ctx.fillStyle='#211d19';ctx.font='bold 10px serif';ctx.textAlign='center';ctx.fillText('50%',446+328*.5,32);}
  // three-lives brushes capsule + silver capsule
  panel(14,64,150,34,10);
  for(let i=0;i<G.maxLives;i++){const x=38+i*28,y=82;ctx.save();ctx.translate(x,y);ctx.rotate(.5);
@@ -545,6 +548,7 @@ function drawHUD(){if(!G)return;
   // ultimate button (space / tap): ink gauge
   const ux=W-82,uy=H-82,full=G.ink>=100; // inset 12px further from right/bottom edges
   if(state!=='dialog'&&state!=='choice'){ // V7 blocker: dialog panel must not cover ULT
+  if(full){const pr=(time*1.4)%1;ctx.save();ctx.globalAlpha=.75*(1-pr);ctx.strokeStyle='#a33327';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(ux,uy,40+pr*16,0,6.29);ctx.stroke();ctx.restore();}
   ctx.save();if(full){ctx.shadowColor='#a33327';ctx.shadowBlur=16+Math.sin(time*8)*7;}
   ctx.fillStyle=full?'#8f1f16':'rgba(250,246,235,.92)';ctx.beginPath();ctx.arc(ux,uy,38,0,6.29);ctx.fill();ctx.restore();
   ctx.strokeStyle='#2b2620';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ux,uy,38,-Math.PI/2,-Math.PI/2+6.29*clamp(G.ink/100,0,1));ctx.stroke();
@@ -596,7 +600,12 @@ function drawChoice(){const c=choiceUI;if(!c)return;
  ctx.fillText((LANG==='zh'?'抉擇倒數 ':'Choice in ')+Math.ceil(remain)+(LANG==='zh'?' 秒':'s'),W/2,y+bh+34);
  ctx.fillStyle='rgba(243,234,216,.3)';roundRect(W/2-170,y+bh+46,340,10,5);ctx.fill();
  ctx.fillStyle=remain<=5?'#e0483a':'#a33327';roundRect(W/2-170,y+bh+46,Math.max(10,340*frac),10,5);ctx.fill();
- ctx.strokeStyle='rgba(243,234,216,.65)';ctx.lineWidth=1.2;roundRect(W/2-170,y+bh+46,340,10,5);ctx.stroke();}
+ ctx.strokeStyle='rgba(243,234,216,.65)';ctx.lineWidth=1.2;roundRect(W/2-170,y+bh+46,340,10,5);ctx.stroke();
+ const hi=c.opts.findIndex((o,i)=>{const x=x0+i*(bw+gap);return pointer.x>=x&&pointer.x<=x+bw&&pointer.y>=y&&pointer.y<=y+bh;});
+ if(hi>=0){const o=c.opts[hi],ty=Math.min(H-58,y+bh+66);ctx.fillStyle='rgba(250,246,235,.97)';roundRect(W/2-330,ty,660,48,10);ctx.fill();
+  ctx.strokeStyle='#a33327';ctx.lineWidth=1.6;roundRect(W/2-330,ty,660,48,10);ctx.stroke();
+  ctx.fillStyle='#2b2620';ctx.font='bold 15px serif';ctx.textAlign='center';
+  wrapText(o.label+(o.desc?' — '+o.desc:''),W/2,ty+30,624,20);}}
 function drawTitle(){
  if(ART.title&&ART.title.complete&&ART.title.naturalWidth)ctx.drawImage(ART.title,0,0,W,H);
  else drawBG(3);
