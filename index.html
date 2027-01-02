@@ -234,6 +234,7 @@ function levelChoice(){const pool=['ring','bolt','slam','star'].filter(k=>G.weap
   else{G.passives[k]++;if(k==='vital'){G.maxLives=Math.min(5,G.maxLives+1);G.lives=Math.min(G.maxLives,G.lives+1);player.hp=player.maxHp;}sfx.level();}
   pendingLevel--;if(pendingLevel>0)levelChoice();else{const f=afterLevel;afterLevel=null;if(f)f();else state='play';}},0);}
 function burst(x,y,color,n){for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(30,240);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,t:0,life:rnd(.3,.85),color,r:rnd(1.5,4.2),grav:340});}}
+function deathInk(x,y,boss){const n=boss?44:26;for(let i=0;i<n;i++){const a=(i/n)*6.283+rnd(-.12,.12),sp=rnd(120,boss?380:300);parts.push({x:x+rnd(-6,6),y:y+rnd(-8,8),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.72-26,t:0,life:.2,color:i%6?'#211d19':'#a33327',r:rnd(2.2,5.2),grav:520,streak:true});}}
 function inkHit(x,y,ang,n){for(let i=0;i<n;i++){const a=ang+rnd(-.7,.7),s=rnd(90,330);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,t:0,life:rnd(.25,.6),color:Math.random()<.22?'#a33327':'#211d19',r:rnd(1.6,4.6),grav:420,streak:true});}}
 // ---------- combat update ----------
 let swingTimer=0,boltTimer=0,slamTimer=0,starTimer=0;
@@ -243,7 +244,7 @@ function damageEnemy(e,dmg,kx,ky){if(e.dead)return;e.hp-=dmg;e.flash=.16;
  inkHit(e.x,e.y-24,Math.atan2(ky||0,kx||1),dmg>=14?9:4);
   if(dmg>=6)floatText(e.x+rnd(-14,14),e.y-58,Math.round(dmg),dmg>=30?'#a33327':'#3a332a',dmg>=30);
  if(e.hp<=0&&!e.dead){e.dead=true;e.dying=.55;G.kills++;G.ink=clamp(G.ink+(e.boss?40:10),0,100);hitStop=Math.max(hitStop,e.boss?.14:.055);
-  shake=Math.max(shake,e.boss?9:3.2);burst(e.x,e.y-30,'#3a332a',e.boss?56:22);
+  shake=Math.max(shake,e.boss?9:3.2);deathInk(e.x,e.y-30,e.boss);burst(e.x,e.y-30,'#3a332a',e.boss?56:22);
   burst(e.x,e.y-30,'#a33327',e.boss?18:6);sfx.hit();
   const n=e.boss?10:(e.type==='shield'?3:2);for(let i=0;i<n;i++)dropInk(e.x+rnd(-24,24),e.y+rnd(-18,18));
   if(e.type==='lu'){/* handled by wave clear */}}}
@@ -256,7 +257,7 @@ function castUlt(){if(!G||state!=='play'||paused||player.downed>0||G.ink<100)ret
  return true;}
 function hurtPlayer(dmg){if(player.invuln>0||player.downed>0)return;if(G.stage<2)dmg=Math.max(4,Math.round(dmg*.75));player.hp-=dmg;player.invuln=.7;player.hurtT=.32;hitStop=Math.max(hitStop,.05);shake=7;flash=.25;sfx.hurt();inkHit(player.x,player.y-30,-Math.PI/2,10);
  floatText(player.x,player.y-40,t().hurt,'#a33327');
- if(player.hp<=0){player.hp=0;G.lives--;player.downed=3;player.invuln=99;eprojs=[];burst(player.x,player.y,'#a33327',36);}}
+ if(player.hp<=0){player.hp=0;G.lives--;player.downed=3;player.invuln=99;eprojs=[];deathInk(player.x,player.y-24,true);burst(player.x,player.y,'#a33327',36);}}
 function downedTick(dt){player.downed-=dt;if(player.downed>0)return;
  if(G.lives<=0){defeat();}else{player.hp=player.maxHp;player.invuln=2;eprojs=[];
   showBanner('✦ '+(LANG==='zh'?'還剩 ':'Lives left ')+G.lives+' '+(LANG==='zh'?'命':''),'') ;}}
@@ -612,8 +613,8 @@ function drawTitle(){
  ctx.fillStyle='rgba(250,246,235,.88)';roundRect(452,58,462,300,14);ctx.fill();
  ctx.strokeStyle='rgba(90,74,54,.8)';ctx.lineWidth=1.6;roundRect(452,58,462,300,14);ctx.stroke();
  ctx.fillStyle='#211d19';ctx.textAlign='center';
- ctx.font='bold '+(LANG==='zh'?46:38)+'px "Noto Serif TC",serif';wrapText(t().title,683,LANG==='zh'?140:122,420,46);
- if(LANG==='en'){ctx.font='italic 17px serif';ctx.fillStyle='#8f1f16';ctx.fillText('— Stone Bridge Escort —',683,162);}
+ ctx.font='bold '+(LANG==='zh'?46:36)+'px "Noto Serif TC",serif';wrapText(t().title,683,LANG==='zh'?140:112,420,LANG==='zh'?46:44);
+ if(LANG==='en'){ctx.font='italic 17px serif';ctx.fillStyle='#8f1f16';ctx.fillText('— Stone Bridge Escort —',683,186);}
  ctx.font=(LANG==='zh'?'17px':'15px')+' serif';ctx.fillStyle='#5c4a36';ctx.fillText(t().sub,683,214);
  ctx.font='16px serif';ctx.fillText(LANG==='zh'?'○ △ □ ☆  四形武學':'○ △ □ ☆  SHAPE UP',683,242);
  ctx.fillStyle='#a33327';roundRect(565,262,236,54,10);ctx.fill();
